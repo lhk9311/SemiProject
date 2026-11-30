@@ -1,5 +1,7 @@
 package hk.login.controller;
 
+import sp.util.config.AppConfig;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -35,17 +37,10 @@ public class KakaoCallbackController extends AbstractController {
             return;
         }
 
-        String clientId = "b9bece0348ecbd39646aba63ecf1f7ea"; // 카카오_REST_API_KEY
+        String clientId = AppConfig.get("kakao.client-id"); // 카카오_REST_API_KEY
         
-        // 배포(도메인)
-        String redirectURI =
-        		"http://leehankyoung-semi-project.site/kakaoCallback.sp";
-        
-        // 배포
-        //String redirectURI =
-        //		"http://158.247.198.57:8080/kakaoCallback.sp";
-        // 로컬
-        //String redirectURI = "http://localhost:9090/SemiProject/kakaoCallback.sp";
+        // 로컬 / 운영(도메인) 주소는 secret.properties 의 kakao.redirect-uri 로 관리
+        String redirectURI = AppConfig.get("kakao.redirect-uri");
 
         // ==================================================
         // 1) access_token 발급 (POST)

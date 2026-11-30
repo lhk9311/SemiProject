@@ -1,5 +1,7 @@
 package hk.login.controller;
 
+import sp.util.config.AppConfig;
+
 import java.net.URLEncoder;
 import java.util.UUID;
 
@@ -13,22 +15,12 @@ public class NaverLoginStartController extends AbstractController {
     @Override
     public void execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
-        String clientId = "PYBFkSdMo4dphDcHvPnj"; // 네이버ClientId
+        String clientId = AppConfig.get("naver.client-id"); // 네이버ClientId
 
         // ★ 네이버 개발자센터에 등록한 Redirect URI 그대로
         
-        // 배포(도메인)
-        String redirectURI = URLEncoder.encode(
-        	    "http://leehankyoung-semi-project.site/naverCallback.sp",
-        	    "UTF-8"
-        	);
-        // 배포
-        //String redirectURI = URLEncoder.encode(
-        //	    "http://158.247.198.57:8080/naverCallback.sp",
-        //	    "UTF-8"
-        //	);
-        // 로컬
-        //String redirectURI = URLEncoder.encode("http://localhost:9090/SemiProject/naverCallback.sp", "UTF-8");
+        // 로컬 / 운영(도메인) 주소는 secret.properties 의 naver.redirect-uri 로 관리
+        String redirectURI = URLEncoder.encode(AppConfig.get("naver.redirect-uri"), "UTF-8");
 
         // state는 필수(보안)
         String state = UUID.randomUUID().toString();

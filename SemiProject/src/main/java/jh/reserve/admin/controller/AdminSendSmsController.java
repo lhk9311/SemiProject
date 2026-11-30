@@ -1,5 +1,7 @@
 package jh.reserve.admin.controller;
 
+import sp.util.config.AppConfig;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -56,9 +58,9 @@ public class AdminSendSmsController extends AbstractController {
 
         try {
             
-        	final String apiKey = "NCSKSXJ1S7X4BSFB";
-        	final String apiSecret = "G6ZSVCJAAXIARC4EGOJM4D2HVKWKJKMG";
-        	final String fromPhone = "01095994076";
+        	final String apiKey = AppConfig.get("coolsms.ih.api-key");
+        	final String apiSecret = AppConfig.get("coolsms.ih.api-secret");
+        	final String fromPhone = AppConfig.get("sms.from");
 
             SmsSender sender = new SmsSender(apiKey, apiSecret, fromPhone);
             resultJson = sender.sendNow(toPhone, content);

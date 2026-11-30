@@ -1,5 +1,7 @@
 package ih.mail.controller;
 
+import sp.util.config.AppConfig;
+
 import java.util.Properties;
 
 import javax.mail.*;
@@ -20,7 +22,7 @@ public class GoogleMail {
 	       
 	       // 2. SMTP(Simple Mail Transfer Protocoal) 서버의 계정 설정
 	       //    Google Gmail 과 연결할 경우 Gmail 의 email 주소를 지정 
-	       prop.put("mail.smtp.user", "inhye3318@gmail.com"); 
+	       prop.put("mail.smtp.user", AppConfig.get("mail.ih.username") + "@gmail.com"); 
 	             
 	      
 	       // 3. SMTP 서버 정보 설정
@@ -60,7 +62,7 @@ public class GoogleMail {
 	       msg.setSubject("[주문완료] 고객님의 주문이 성공적으로 접수되었습니다.");
 	           
 	       // 보내는 사람의 메일주소
-	       String sender = "inhye3318@gmail.com";
+	       String sender = AppConfig.get("mail.ih.username") + "@gmail.com";
 	       Address fromAddr = new InternetAddress(sender);
 	       msg.setFrom(fromAddr);
 	               
@@ -69,7 +71,7 @@ public class GoogleMail {
 	       msg.addRecipient(Message.RecipientType.TO, toAddr);
 	               
 	       // 메일 내용 설정
-	        msg.setFrom(new InternetAddress("inhye3318@gmail.com", "SISEON"));
+	        msg.setFrom(new InternetAddress(AppConfig.get("mail.ih.username") + "@gmail.com", "SISEON"));
 	        msg.addRecipient(Message.RecipientType.TO, new InternetAddress(recipient));
 	        msg.setSubject("[주문완료] 고객님의 주문이 성공적으로 접수되었습니다.");
 	        

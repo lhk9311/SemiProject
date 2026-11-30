@@ -26,6 +26,24 @@
 
 - **PPT (코드 설명 / 스토리보드 / 다이어그램)**: [Canva 바로가기](https://www.canva.com/design/DAHBM_4bkgg/9G5BpjgAa5WxccCtyKX6eA/edit)
 - **시연 영상**: [YouTube 바로가기](https://www.youtube.com/watch?v=UBd21oA-Vpc)
+- **블로그**
+  - [배포 정리: JSP/Servlet + Tomcat + Oracle XE(Docker) Vultr](https://lhk9311.tistory.com/6)
+  - [OAuth 2.0 소셜 로그인 흐름 분석 (네이버)](https://lhk9311.tistory.com/18)
+
+## 로컬 실행
+
+1. Eclipse에서 Dynamic Web Project로 import, 서버는 Tomcat 10.1
+2. Tomcat `context.xml`에 JNDI DataSource(`SemiProject`) 등록 → [배포 문서 9번](./docs/deploy-vultr.md#9-tomcat-contextxml-db-연결-설정) 참고
+3. `SemiProject/src/main/java/secret.properties.example`을 같은 폴더에 `secret.properties`로 복사하고 값 입력
+   - API 키, Gmail 앱 비밀번호, AES 키 등 민감한 값은 이 파일에서만 관리하며 `.gitignore`로 커밋에서 제외됩니다.
+   - 코드에서는 `AppConfig.get("naver.client-id")`처럼 읽습니다 (`sp/util/config/AppConfig.java`).
+
+## 상세 문서
+
+| 문서 | 내용 |
+|---|---|
+| [배포 과정 정리](./docs/deploy-vultr.md) | Vultr + Tomcat + Oracle XE(Docker) + Nginx + HTTPS 배포 전 과정, Context Path로 인한 OAuth 콜백 실패 트러블슈팅, 보안 보완점 |
+| [OAuth 2.0 소셜 로그인 흐름](./docs/oauth-social-login.md) | 네이버/카카오 로그인을 요청 단위로 분석 (state 검증, code → token 교환, 회원 분기), Spring Security OAuth2와 비교 |
 
 <br>
 
@@ -442,12 +460,15 @@ JSP는 서버에서 서블릿으로 변환·실행되어야 HTML이 만들어지
 
 ### Trouble Shooting
 
+전체 과정과 상세 원인은 [배포 과정 정리](./docs/deploy-vultr.md) 문서에 있습니다.
+
 | 문제 | 해결 |
 |---|---|
 | Oracle XE 21c 컨테이너 메모리 부족 (`Exited 224`) | `oracle-xe:18-slim` 경량 이미지로 변경 |
 | SQL Import 시 `ORA-00942` 발생 | 애플리케이션 전용 유저 생성 후 Import |
 | 일부 테이블 누락 | `DBMS_METADATA.GET_DDL` 기반 수동 생성 |
 | Netlify 배포 실패 | VPS 기반 동적 서버 환경으로 전환 |
+| 운영 서버에서 소셜 로그인 후 흰 화면 | `ROOT.war` 배포로 Context Path가 `/`가 되었는데 OAuth 콜백 URL에 `/SemiProject`가 남아 있었음 → Redirect URI를 운영 도메인 기준으로 통일 |
 
 <br>
 

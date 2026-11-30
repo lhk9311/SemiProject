@@ -1,5 +1,7 @@
 package ih.product.controller;
 
+import sp.util.config.AppConfig;
+
 import java.util.HashMap;
 
 import hk.member.domain.MemberDTO;
@@ -52,15 +54,15 @@ public class OrderCompleteController extends AbstractController {
                     }
                     // 문자 발송
                     try {
-                        String api_key = "NCSKSXJ1S7X4BSFB";
-                        String api_secret = "G6ZSVCJAAXIARC4EGOJM4D2HVKWKJKMG";
+                        String api_key = AppConfig.get("coolsms.ih.api-key");
+                        String api_secret = AppConfig.get("coolsms.ih.api-secret");
                         
                         // net.nurigo.java_sdk.api.Message 임포트 확인
                         net.nurigo.java_sdk.api.Message coolsms = new net.nurigo.java_sdk.api.Message(api_key, api_secret);
 
                         HashMap<String, String> paraMap = new HashMap<>();
                         paraMap.put("to", loginuser.getMobile()); 
-                        paraMap.put("from", "01095994076");       
+                        paraMap.put("from", AppConfig.get("sms.from"));       
                         paraMap.put("type", "SMS");
                         paraMap.put("text", "[SISEON] " + name + "님, 주문번호[" + orderCode + "] 결제 및 주문이 완료되었습니다.");
                         paraMap.put("app_version", "JAVA SDK v2.2");

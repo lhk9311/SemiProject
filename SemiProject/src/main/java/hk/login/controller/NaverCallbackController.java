@@ -1,5 +1,7 @@
 package hk.login.controller;
 
+import sp.util.config.AppConfig;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -52,8 +54,8 @@ public class NaverCallbackController extends AbstractController {
         // ==========================
         // 1) access_token 요청
         // ==========================
-        String clientId = "PYBFkSdMo4dphDcHvPnj"; // 네이버_CLIENT_ID"
-        String clientSecret = "uuGK05h2A8"; // 네이버_CLIENT_SECRET
+        String clientId = AppConfig.get("naver.client-id"); // 네이버_CLIENT_ID"
+        String clientSecret = AppConfig.get("naver.client-secret"); // 네이버_CLIENT_SECRET
 
         // 우리 서버 <-> 네이버 서버 통신(우리 서버가 네이버한테 발급받은 코드 검증 요청 보내는거)
         String tokenUrl = "https://nid.naver.com/oauth2.0/token"

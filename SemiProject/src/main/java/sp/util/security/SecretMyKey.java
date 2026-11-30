@@ -1,6 +1,8 @@
 package sp.util.security;
 
+import sp.util.config.AppConfig;
+
 public class SecretMyKey {
 	
-	public final static String KEY = "abc0070#sistsix$";
+	public final static String KEY = AppConfig.get("aes.key");
 }

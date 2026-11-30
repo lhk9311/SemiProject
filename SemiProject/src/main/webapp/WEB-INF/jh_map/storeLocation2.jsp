@@ -161,7 +161,7 @@ div.mycontent>.desc>img{ width:50px; height:50px; }
 <div id="title">매장 오시는 길</div>
 <div id="map_container"></div>
 
-<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=1b3a5f30148ffec815062b399c969515"></script>
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= sp.util.config.AppConfig.get("kakao.map.appkey") %>"></script>
 
 <script type="text/javascript">
 $(document).ready(function(){

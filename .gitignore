@@ -101,3 +101,6 @@ replay_pid*
 /SemiProject/src/main/webapp/Command.properties
 /SemiProject/src/main/webapp/WEB-INF/web.xml
 /SemiProject/src/main/webapp/WEB-INF/SQL
+
+# 비밀 설정 (API 키, 비밀번호) — secret.properties.example 참고
+/SemiProject/src/main/java/secret.properties

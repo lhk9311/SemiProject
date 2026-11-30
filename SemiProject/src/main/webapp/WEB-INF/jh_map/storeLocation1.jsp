@@ -94,7 +94,7 @@ div.mycontent>.desc>img{
 </div>
 
 
-<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=1b3a5f30148ffec815062b399c969515"></script>
+<script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=<%= sp.util.config.AppConfig.get("kakao.map.appkey") %>"></script>
 
 
 <script type="text/javascript">

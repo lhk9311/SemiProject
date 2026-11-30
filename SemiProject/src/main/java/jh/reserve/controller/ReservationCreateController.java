@@ -1,5 +1,7 @@
 package jh.reserve.controller;
 
+import sp.util.config.AppConfig;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -260,9 +262,9 @@ public class ReservationCreateController extends AbstractController {
     // 하드코딩
     private SmsSender buildSmsSender() {
 
-        final String apiKey    = "NCSKSXJ1S7X4BSFB"; // ✅ 너 관리자 컨트롤러 값 그대로
-        final String apiSecret = "G6ZSVCJAAXIARC4EGOJM4D2HVKWKJKMG";
-        final String fromPhone = "01095994076"; // ✅ 등록된 발신번호
+        final String apiKey    = AppConfig.get("coolsms.ih.api-key"); 
+        final String apiSecret = AppConfig.get("coolsms.ih.api-secret");
+        final String fromPhone = AppConfig.get("sms.from"); // ✅ 등록된 발신번호
 
         return new SmsSender(apiKey, apiSecret, fromPhone);
     }
