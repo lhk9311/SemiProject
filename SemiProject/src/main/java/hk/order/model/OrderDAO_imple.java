@@ -583,35 +583,47 @@ public class OrderDAO_imple implements OrderDAO {
     
 	 // 주문취소/교환/반품 신청 승인 후 처리완료
 	 // (claim_status, deliverystatus, payment_status, stock)
+	 //
+	 // UPDATE 3개(주문상세 → 주문 → 재고)를 하나의 트랜잭션으로 묶는다.
+	 // 중간에 하나라도 실패하면 전부 rollback 해서
+	 // "클레임은 완료인데 재고는 안 돌아온" 상태가 남지 않게 한다.
 	 @Override
 	 public int completeClaim(int odrDetailNo) throws SQLException {
-	
+
 	     int result = 0;
-	
+
 	     try {
 	         conn = ds.getConnection();
-	
+	         conn.setAutoCommit(false);   // 트랜잭션 시작 (수동 commit)
+
 	         /* =====================================
-	          * 1. 주문 상세 정보 조회
+	          * 1. 주문 상세 정보 조회 (처리대기 상태인 건만)
+	          *    FOR UPDATE : 같은 건을 동시에 처리완료하지 못하게 행 잠금
 	          * ===================================== */
 	         String sql =
 	             " SELECT fk_odrcode, fk_product_id, odrqty " +
 	             " FROM tbl_order_detail " +
-	             " WHERE odrdetailno = ? ";
-	
+	             " WHERE odrdetailno = ? " +
+	             "   AND claim_status = 'APPROVED' " +
+	             " FOR UPDATE ";
+
 	         pstmt = conn.prepareStatement(sql);
 	         pstmt.setInt(1, odrDetailNo);
 	         rs = pstmt.executeQuery();
-	
-	         if (!rs.next()) return 0;
-	
+
+	         if (!rs.next()) {
+	             // 없는 건이거나 이미 처리된 건 → 재고가 두 번 복구되지 않도록 중단
+	             conn.rollback();
+	             return 0;
+	         }
+
 	         int odrCode   = rs.getInt("fk_odrcode");
 	         int productId = rs.getInt("fk_product_id");
 	         int qty       = rs.getInt("odrqty");
-	
+
 	         rs.close();
 	         pstmt.close();
-	
+
 	         /* =====================================
 	          * 2. 주문 상세 → 클레임 완료 + 배송취소
 	          * ===================================== */
@@ -620,12 +632,12 @@ public class OrderDAO_imple implements OrderDAO {
 	             " SET claim_status = 'COMPLETED', " +
 	             "     deliverystatus = 4 " +
 	             " WHERE odrdetailno = ? ";
-	
+
 	         pstmt = conn.prepareStatement(sql);
 	         pstmt.setInt(1, odrDetailNo);
 	         int n1 = pstmt.executeUpdate();
 	         pstmt.close();
-	
+
 	         /* =====================================
 	          * 3. 주문 결제 상태 → 결제취소
 	          * ===================================== */
@@ -633,12 +645,12 @@ public class OrderDAO_imple implements OrderDAO {
 	             " UPDATE tbl_order " +
 	             " SET payment_status = 2 " +   // 2 = 결제취소
 	             " WHERE odrcode = ? ";
-	
+
 	         pstmt = conn.prepareStatement(sql);
 	         pstmt.setInt(1, odrCode);
 	         int n2 = pstmt.executeUpdate();
 	         pstmt.close();
-	
+
 	         /* =====================================
 	          * 4. 상품 재고 복구
 	          * ===================================== */
@@ -646,21 +658,29 @@ public class OrderDAO_imple implements OrderDAO {
 	             " UPDATE tbl_product " +
 	             " SET stock = stock + ? " +
 	             " WHERE product_id = ? ";
-	
+
 	         pstmt = conn.prepareStatement(sql);
 	         pstmt.setInt(1, qty);
 	         pstmt.setInt(2, productId);
 	         int n3 = pstmt.executeUpdate();
 	         pstmt.close();
-	
+
 	         if (n1 == 1 && n2 == 1 && n3 == 1) {
+	             conn.commit();       // 3개 모두 성공했을 때만 반영
 	             result = 1;
+	         } else {
+	             conn.rollback();
 	         }
-	
+
+	     } catch (SQLException e) {
+	         if (conn != null) conn.rollback();
+	         throw e;
 	     } finally {
+	         // 커넥션 풀에 돌려주기 전에 autoCommit 을 원래대로 복구
+	         try { if (conn != null) conn.setAutoCommit(true); } catch (SQLException e) {}
 	         close();
 	     }
-	
+
 	     return result;
 	 }
  

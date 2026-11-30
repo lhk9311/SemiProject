@@ -17,7 +17,9 @@ import jakarta.servlet.http.HttpSession;
 
 public class RememberMeFilter implements Filter {
 
-    private MemberDAO mdao = new MemberDAO_imple();
+    // 필터도 서블릿처럼 컨테이너에 인스턴스가 하나만 생기고 모든 요청 스레드가 공유한다.
+    // DAO 는 conn / pstmt / rs 를 필드로 들고 있어서 필드로 공유하면 스레드끼리 섞이므로
+    // 필요한 요청에서만 지역변수로 만들어 쓴다.
 
     @Override
     public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain)
@@ -46,6 +48,7 @@ public class RememberMeFilter implements Filter {
 
             if (rememberToken != null) {
                 try {
+                    MemberDAO mdao = new MemberDAO_imple();
                     MemberDTO loginuser = mdao.findUserByRememberMeToken(rememberToken);
 
                     if (loginuser != null) {
