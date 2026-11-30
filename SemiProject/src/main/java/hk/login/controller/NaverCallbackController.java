@@ -24,6 +24,7 @@ public class NaverCallbackController extends AbstractController {
 
         HttpSession session = request.getSession();
 
+        // url 보내고 -> 네이버서버에서 인증 완료한 후 여기로 옴
         String code  = request.getParameter("code");
         String state = request.getParameter("state");
 
@@ -54,6 +55,7 @@ public class NaverCallbackController extends AbstractController {
         String clientId = "PYBFkSdMo4dphDcHvPnj"; // 네이버_CLIENT_ID"
         String clientSecret = "uuGK05h2A8"; // 네이버_CLIENT_SECRET
 
+        // 우리 서버 <-> 네이버 서버 통신(우리 서버가 네이버한테 발급받은 코드 검증 요청 보내는거)
         String tokenUrl = "https://nid.naver.com/oauth2.0/token"
                         + "?grant_type=authorization_code"
                         + "&client_id=" + clientId
@@ -61,6 +63,7 @@ public class NaverCallbackController extends AbstractController {
                         + "&code=" + code
                         + "&state=" + state;
 
+        // access token 발급(네이버 서버에서 json 응답 받음) --> 네이버 API 호출 권한
         String tokenResult = requestGET(tokenUrl);
 
         JSONObject tokenJson = new JSONObject(tokenResult);
@@ -73,6 +76,7 @@ public class NaverCallbackController extends AbstractController {
             return;
         }
 
+        
         String accessToken = tokenJson.getString("access_token");
 
         // ==========================

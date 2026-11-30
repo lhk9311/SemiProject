@@ -37,9 +37,13 @@ public class KakaoCallbackController extends AbstractController {
 
         String clientId = "b9bece0348ecbd39646aba63ecf1f7ea"; // 카카오_REST_API_KEY
         
-        // 배포
+        // 배포(도메인)
         String redirectURI =
-        		"http://158.247.198.57:8080/SemiProject/kakaoCallback.sp";
+        		"http://leehankyoung-semi-project.site/kakaoCallback.sp";
+        
+        // 배포
+        //String redirectURI =
+        //		"http://158.247.198.57:8080/kakaoCallback.sp";
         // 로컬
         //String redirectURI = "http://localhost:9090/SemiProject/kakaoCallback.sp";
 
